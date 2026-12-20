@@ -1236,7 +1236,6 @@ pub async fn do_check_software_update() -> hbb_common::ResultType<()> {
     result
 }
 
-#[inline]
 /// RunRDP: kullanıcıya gösterilen uygulama adı (iç APP_NAME RustDesk olarak kalır;
 /// servis, yapılandırma ve IPC adları değişmesin diye).
 pub const RUNRDP_DISPLAY_NAME: &str = "RunRDP";
@@ -1250,6 +1249,7 @@ pub fn get_display_app_name() -> String {
     }
 }
 
+#[inline]
 pub fn get_app_name() -> String {
     hbb_common::config::APP_NAME.read().unwrap().clone()
 }
