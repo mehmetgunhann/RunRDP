@@ -1,0 +1,36 @@
+name: RunRDP Release
+
+# Yeni sürüm: scripts/release.sh 1.0.1  (sürümü yazar, commit + tag atar, push eder)
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+
+permissions:
+  contents: write
+
+jobs:
+  check-version:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          persist-credentials: false
+      - name: Tag ile uygulama sürümü aynı mı?
+        run: |
+          app=$(grep -oP "kRunRdpVersion = '\K[0-9.]+" flutter/lib/runrdp_update.dart)
+          tag="${GITHUB_REF_NAME#v}"
+          echo "app=$app tag=$tag"
+          if [ "$app" != "$tag" ]; then
+            echo "::error::flutter/lib/runrdp_update.dart içindeki kRunRdpVersion ($app) etiketle ($tag) aynı değil. scripts/release.sh kullanın."
+            exit 1
+          fi
+
+  run-flutter-tag-build:
+    needs: [check-version]
+    uses: ./.github/workflows/flutter-build.yml
+    secrets: inherit
+    with:
+      upload-artifact: true
+      upload-tag: ${{ github.ref_name }}
+      publish-update-metadata: false

@@ -1,0 +1,26 @@
+name: RunRDP Test Build
+
+# main dalına her gönderimde (yayın yapmadan) Windows, Linux ve Android derlemesini dener.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - 'scripts/**'
+
+concurrency:
+  group: runrdp-test-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write  # iç (kapalı) işler bu izni istediği için gerekli; test derlemesi yayın yapmaz
+
+jobs:
+  test-build:
+    uses: ./.github/workflows/flutter-build.yml
+    secrets: inherit
+    with:
+      upload-artifact: false
+      publish-update-metadata: false
